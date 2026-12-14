@@ -50,6 +50,7 @@ class AppConfig:
     bmc_host: str = DEFAULT_HOST
     bmc_user: str = DEFAULT_USER
     bmc_pass: str = DEFAULT_PASS
+    language: str = "zh"
     restore_pwm_on_start: bool = False
     saved_pwm: dict[str, int] = field(default_factory=dict)  # str(pwm_id) -> duty
     curves: dict[str, dict] = field(default_factory=dict)    # str(pwm_id) -> CurveRule dict
@@ -89,6 +90,7 @@ def load_config() -> AppConfig:
             bmc_host=str(data.get("bmc_host") or DEFAULT_HOST),
             bmc_user=str(data.get("bmc_user") or DEFAULT_USER),
             bmc_pass=str(data.get("bmc_pass") or DEFAULT_PASS),
+            language="en" if str(data.get("language") or "zh").lower().startswith("en") else "zh",
             restore_pwm_on_start=bool(data.get("restore_pwm_on_start", False)),
             saved_pwm={str(k): int(v) for k, v in (data.get("saved_pwm") or {}).items()},
             curves=dict(data.get("curves") or {}),

@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from typing import TYPE_CHECKING, Any
 
+from tyan_s8030_host.core.i18n import tr, tr_bios_pending, tr_pair
 from tyan_s8030_host.core.rest import BiosAttrItem
 from tyan_s8030_host.ui.kit import (
     ACCENT_AMBER,
@@ -43,26 +44,27 @@ class BiosPage(tk.Frame):
 
         r1 = tk.Frame(top_b, bg=BG_CARD)
         r1.pack(fill="x")
-        tk.Label(r1, text="搜索:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 4))
+        tk.Label(r1, text=tr("搜索:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 4))
         self.v_search = tk.StringVar(value="")
         ent = dark_entry(r1, self.v_search, 24)
         ent.pack(side="left", padx=(0, 10))
         self.v_search.trace_add("write", lambda *_: self.render_tree())
 
-        tk.Label(r1, text="分类:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 4))
-        self.v_cat = tk.StringVar(value="全部")
+        tk.Label(r1, text=tr("分类:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 4))
+        self._cats = ("全部", "CPU与功耗", "内存与NUMA", "PCIe与拆分", "启动与外设", "硬件监控与BMC", "其它")
+        self.v_cat = tk.StringVar(value=tr("全部"))
         cb = ttk.Combobox(r1, textvariable=self.v_cat, state="readonly", style="Dark.TCombobox",
-                          values=("全部", "CPU与功耗", "内存与NUMA", "PCIe与拆分", "启动与外设", "硬件监控与BMC", "其它"),
-                          width=14)
+                          values=[tr(c) for c in self._cats],
+                          width=16)
         cb.pack(side="left", padx=(0, 10))
         cb.bind("<<ComboboxSelected>>", lambda _e: self.render_tree())
 
         self.v_only_diff = tk.BooleanVar(value=False)
         dark_check(r1, "仅看已改/待生效", self.v_only_diff, self.render_tree).pack(side="left")
 
-        self.v_count = tk.StringVar(value="未加载")
+        self.v_count = tk.StringVar(value=tr("未加载"))
         tk.Label(r1, textvariable=self.v_count, fg=FG_MUTED, bg=BG_CARD, font=("Consolas", 8)).pack(side="right", padx=(8, 0))
-        ttk.Button(r1, text="刷新 BIOS 属性", style="Accent.TButton", command=self.load_bios).pack(side="right")
+        ttk.Button(r1, text=tr("刷新 BIOS 属性"), style="Accent.TButton", command=self.load_bios).pack(side="right")
 
         # 中部列表
         mid = tk.Frame(self, bg=BG_INPUT, highlightbackground=BORDER_CLR, highlightthickness=1)
@@ -76,7 +78,7 @@ class BiosPage(tk.Frame):
             ("pend", "待生效 / 队列值", 150, "w"),
             ("type", "类型", 88, "center"),
         ):
-            self.tree.heading(cid, text=txt)
+            self.tree.heading(cid, text=tr(txt))
             self.tree.column(cid, width=w, anchor=anc)
         self.tree.tag_configure("normal", foreground=FG_MAIN)
         self.tree.tag_configure("changed", foreground=ACCENT_AMBER)
@@ -90,7 +92,7 @@ class BiosPage(tk.Frame):
         # 底部编辑器
         ed_c, ed_b = make_card(self, "修改选中项并批量提交", ACCENT_AMBER)
         ed_c.pack(fill="x", padx=12, pady=(0, 12))
-        self.v_sel_title = tk.StringVar(value="请在上方列表中点击一个 BIOS 选项")
+        self.v_sel_title = tk.StringVar(value=tr("请在上方列表中点击一个 BIOS 选项"))
         self.v_sel_help = tk.StringVar(value="")
         tk.Label(ed_b, textvariable=self.v_sel_title, fg=ACCENT_CYAN, bg=BG_CARD,
                  font=("Consolas", 9, "bold"), anchor="w").pack(fill="x")
@@ -99,15 +101,15 @@ class BiosPage(tk.Frame):
 
         ctl = tk.Frame(ed_b, bg=BG_CARD)
         ctl.pack(fill="x")
-        tk.Label(ctl, text="新值:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
+        tk.Label(ctl, text=tr("新值:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
         self.v_edit_val = tk.StringVar(value="")
         self.cb_val = ttk.Combobox(ctl, textvariable=self.v_edit_val, style="Dark.TCombobox", width=30)
         self.cb_val.pack(side="left", padx=(0, 8))
-        ttk.Button(ctl, text="加入提交队列", style="Ghost.TButton", command=self._stage_edit).pack(side="left", padx=3)
-        ttk.Button(ctl, text="移出队列", style="Ghost.TButton", command=self._unstage_selected).pack(side="left", padx=3)
-        ttk.Button(ctl, text="清空队列", style="Ghost.TButton", command=self._clear_queue).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("加入提交队列"), style="Ghost.TButton", command=self._stage_edit).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("移出队列"), style="Ghost.TButton", command=self._unstage_selected).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("清空队列"), style="Ghost.TButton", command=self._clear_queue).pack(side="left", padx=3)
 
-        self.btn_commit = ttk.Button(ctl, text="提交到 BMC (0 项)", style="Accent.TButton", command=self._commit_queue)
+        self.btn_commit = ttk.Button(ctl, text=tr_pair("提交到 BMC (0 项)", "Commit to BMC (0)"), style="Accent.TButton", command=self._commit_queue)
         self.btn_commit.pack(side="right")
 
     def load_bios(self) -> None:
@@ -124,7 +126,8 @@ class BiosPage(tk.Frame):
 
     def render_tree(self) -> None:
         kw = self.v_search.get().strip().lower()
-        cat = self.v_cat.get()
+        cat_disp = self.v_cat.get()
+        cat = next((c for c in self._cats if tr(c) == cat_disp or c == cat_disp), "全部")
         only_diff = bool(self.v_only_diff.get())
         self.tree.delete(*self.tree.get_children())
         shown = 0
@@ -138,15 +141,15 @@ class BiosPage(tk.Frame):
             is_diff = has_q or (it.pending != it.current)
             if only_diff and not is_diff:
                 continue
-            pend_txt = f"[队列] {eff_pend}" if has_q else (f"* {it.pending}" if it.pending != it.current else str(it.pending))
+            pend_txt = tr_bios_pending(f"[队列] {eff_pend}") if has_q else (f"* {it.pending}" if it.pending != it.current else str(it.pending))
             tag = "changed" if is_diff else ("ro" if it.read_only else "normal")
+            ro_txt = tr_pair(f"{it.attr_type} (只读)", f"{it.attr_type} (RO)") if it.read_only else it.attr_type
             self.tree.insert("", "end", iid=it.name, tags=(tag,), values=(
-                it.name, it.display_name, str(it.current), pend_txt,
-                f"{it.attr_type} (只读)" if it.read_only else it.attr_type,
+                it.name, it.display_name, str(it.current), pend_txt, ro_txt,
             ))
             shown += 1
-        self.v_count.set(f"显示 {shown} / 共 {len(self.items)} 项")
-        self.btn_commit.configure(text=f"提交到 BMC ({len(self.queue)} 项)")
+        self.v_count.set(tr_pair(f"显示 {shown} / 共 {len(self.items)} 项", f"Showing {shown} / {len(self.items)}"))
+        self.btn_commit.configure(text=tr_pair(f"提交到 BMC ({len(self.queue)} 项)", f"Commit to BMC ({len(self.queue)})"))
 
     def _on_select(self, _e=None) -> None:
         sel = self.tree.selection()

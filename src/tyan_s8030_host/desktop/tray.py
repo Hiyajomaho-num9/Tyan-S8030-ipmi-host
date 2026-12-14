@@ -14,6 +14,7 @@ import win32con
 import win32gui
 from PIL import Image, ImageDraw
 
+from tyan_s8030_host.core.i18n import tr, tr_pair
 from tyan_s8030_host.core.ipmi import CHANNELS, ChannelSnapshot, QuickTelemetry
 
 if TYPE_CHECKING:
@@ -165,7 +166,7 @@ class WindowsTray:
         tip = " ".join(head) + (" | " + " ".join(fans) if fans else "")
         with self._state_lock:
             iso_tag = "[ISO] " if self._iso_mounted else ""
-            tip = ("[告警] " if has_alert else "") + iso_tag + tip
+            tip = (tr_pair("[告警] ", "[ALERT] ") if has_alert else "") + iso_tag + tip
             self._snaps = snap_map
             self._beeper = qt.beeper_enabled
             self._tooltip = tip[:127]
@@ -245,54 +246,55 @@ class WindowsTray:
 
         menu = win32gui.CreatePopupMenu()
         submenus: list[int] = []
-        vis_text = "隐藏主界面" if self._app.is_visible() else "显示主界面"
+        vis_text = tr("隐藏主界面") if self._app.is_visible() else tr("显示主界面")
         win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_TOGGLE, vis_text)
-        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_OPEN_KVM, "打开远程桌面 (HTML5 KVM)")
-        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_OPEN_WEB, "打开完整 BMC Web 后台")
+        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_OPEN_KVM, tr("打开远程桌面 (HTML5 KVM)"))
+        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_OPEN_WEB, tr("完整 BMC Web 后台"))
         win32gui.AppendMenu(menu, win32con.MF_SEPARATOR, 0, "")
 
         for ch in CHANNELS:
             s = snaps.get(ch.pwm_id)
+            lbl = tr(ch.label)
             if s is None:
-                desc = f"0x{ch.pwm_id:02X} {ch.label}  [未读]"
+                desc = f"0x{ch.pwm_id:02X} {lbl}  [{tr_pair('未读', 'N/A')}]"
             else:
-                rpm_s = "-" if ch.sensor_num is None else ("无风扇" if s.rpm is None else f"{s.rpm} RPM")
-                mode_s = f"手动 {s.duty}%" if s.mode == 1 else f"自动 {s.duty}%"
-                tag = " [告警]" if s.alert else ""
-                desc = f"0x{ch.pwm_id:02X} {ch.label}  [{rpm_s} | {mode_s}]{tag}"
+                rpm_s = "-" if ch.sensor_num is None else (tr("无风扇") if s.rpm is None else f"{s.rpm} RPM")
+                mode_s = tr_pair(f"手动 {s.duty}%", f"Man {s.duty}%") if s.mode == 1 else tr_pair(f"自动 {s.duty}%", f"Auto {s.duty}%")
+                tag = tr_pair(" [告警]", " [ALERT]") if s.alert else ""
+                desc = f"0x{ch.pwm_id:02X} {lbl}  [{rpm_s} | {mode_s}]{tag}"
 
             sub = win32gui.CreatePopupMenu()
             submenus.append(sub)
             base = CMD_CH_BASE + ch.pwm_id * CMD_CH_STRIDE
             auto_flag = win32con.MF_STRING | (win32con.MF_CHECKED if (s and s.mode == 0) else 0)
-            win32gui.AppendMenu(sub, auto_flag, base + CMD_CH_AUTO_OFF, "恢复 BMC 自动温控")
+            win32gui.AppendMenu(sub, auto_flag, base + CMD_CH_AUTO_OFF, tr("恢复 BMC 自动温控"))
             win32gui.AppendMenu(sub, win32con.MF_SEPARATOR, 0, "")
             for pct in TRAY_PRESETS:
                 chk = win32con.MF_CHECKED if (s and s.mode == 1 and s.duty == pct) else 0
-                win32gui.AppendMenu(sub, win32con.MF_STRING | chk, base + pct, f"手动 {pct}%")
+                win32gui.AppendMenu(sub, win32con.MF_STRING | chk, base + pct, tr_pair(f"手动 {pct}%", f"Manual {pct}%"))
             win32gui.AppendMenu(menu, win32con.MF_POPUP, sub, desc)
 
         win32gui.AppendMenu(menu, win32con.MF_SEPARATOR, 0, "")
         qsub = win32gui.CreatePopupMenu()
         submenus.append(qsub)
         beep_chk = win32con.MF_CHECKED if beeper else 0
-        win32gui.AppendMenu(qsub, win32con.MF_STRING | beep_chk, CMD_BEEP_TOGGLE, "BMC 报警蜂鸣器 (写EEPROM)")
+        win32gui.AppendMenu(qsub, win32con.MF_STRING | beep_chk, CMD_BEEP_TOGGLE, tr("BMC 报警蜂鸣器 (写EEPROM)"))
         win32gui.AppendMenu(qsub, win32con.MF_SEPARATOR, 0, "")
-        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_UID_BLINK, "UID 定位灯闪烁 15 秒")
-        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_UID_OFF, "UID 定位灯关闭")
+        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_UID_BLINK, tr("UID 定位灯闪烁 15 秒"))
+        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_UID_OFF, tr("UID 定位灯关闭"))
         win32gui.AppendMenu(qsub, win32con.MF_SEPARATOR, 0, "")
-        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_ON, "主机开机 (Power On)")
-        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_SOFT, "ACPI 软关机 (确认)")
-        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_RESET, "硬复位 Reset (确认)")
-        win32gui.AppendMenu(menu, win32con.MF_POPUP, qsub, "快捷控制 (蜂鸣器 / UID / 电源)")
+        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_ON, tr("主机开机 (Power On)"))
+        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_SOFT, tr("ACPI 软关机 (确认)"))
+        win32gui.AppendMenu(qsub, win32con.MF_STRING, CMD_PWR_RESET, tr("硬复位 Reset (确认)"))
+        win32gui.AppendMenu(menu, win32con.MF_POPUP, qsub, tr("快捷控制 (蜂鸣器 / UID / 电源)"))
 
         win32gui.AppendMenu(menu, win32con.MF_SEPARATOR, 0, "")
-        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_REFRESH, "立即刷新")
-        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_ALL_AUTO, "全部风扇恢复自动 (0x00~0x05)")
+        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_REFRESH, tr("立即刷新"))
+        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_ALL_AUTO, tr("全部风扇恢复自动 (0x00~0x05)"))
         as_flag = win32con.MF_STRING | (win32con.MF_CHECKED if is_autostart_enabled() else 0)
-        win32gui.AppendMenu(menu, as_flag, CMD_AUTOSTART, "开机自启动")
+        win32gui.AppendMenu(menu, as_flag, CMD_AUTOSTART, tr("开机自启动"))
         win32gui.AppendMenu(menu, win32con.MF_SEPARATOR, 0, "")
-        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_EXIT, "退出程序")
+        win32gui.AppendMenu(menu, win32con.MF_STRING, CMD_EXIT, tr("退出程序"))
 
         pos = win32gui.GetCursorPos()
         try:

@@ -7,6 +7,7 @@ from tkinter import ttk
 from typing import TYPE_CHECKING
 
 from tyan_s8030_host.core.automation import save_config
+from tyan_s8030_host.core.i18n import tr, tr_pair
 from tyan_s8030_host.core.ipmi import SensorReading
 from tyan_s8030_host.ui.kit import (
     ACCENT_BLUE,
@@ -48,12 +49,12 @@ class SensorsAlertsPage(ScrollablePage):
         self.v_filter = tk.StringVar(value="全部")
         for cat in ("全部", "温度", "风扇", "电压", "功耗/电源", "仅告警"):
             tk.Radiobutton(
-                flt_row, text=cat, value=cat, variable=self.v_filter, command=self.render_tree,
+                flt_row, text=tr(cat), value=cat, variable=self.v_filter, command=self.render_tree,
                 indicatoron=False, bg=BG_CARD2, fg=FG_MAIN, selectcolor=ACCENT_BLUE,
                 activebackground="#2E3548", activeforeground="#FFFFFF", relief="flat",
                 padx=10, pady=3, font=("Microsoft YaHei UI", 9),
             ).pack(side="left", padx=(0, 4))
-        ttk.Button(flt_row, text="刷新全量传感器", style="Accent.TButton",
+        ttk.Button(flt_row, text=tr("刷新全量传感器"), style="Accent.TButton",
                    command=lambda: self.load_sensors(refresh_thresh=True)).pack(side="right")
 
         tw = tk.Frame(b1, bg=BG_INPUT)
@@ -65,7 +66,7 @@ class SensorsAlertsPage(ScrollablePage):
             ("val", "实时读数", 110, "e"), ("lcr", "下限 (LCR)", 110, "e"),
             ("ucr", "上限 (UCR)", 110, "e"), ("status", "状态", 105, "center"),
         ):
-            self.tree.heading(cid, text=txt)
+            self.tree.heading(cid, text=tr(txt))
             self.tree.column(cid, width=w, anchor=anc)
         self.tree.tag_configure("ok", foreground=ACCENT_GREEN)
         self.tree.tag_configure("alert", foreground=ACCENT_RED)
@@ -78,16 +79,16 @@ class SensorsAlertsPage(ScrollablePage):
 
         ed = tk.Frame(b1, bg=BG_CARD)
         ed.pack(fill="x")
-        self.v_target = tk.StringVar(value="点击上方传感器行以修改告警阈值")
+        self.v_target = tk.StringVar(value=tr("点击上方传感器行以修改告警阈值"))
         self.v_lcr = tk.StringVar(value="")
         self.v_ucr = tk.StringVar(value="")
         tk.Label(ed, textvariable=self.v_target, fg=ACCENT_CYAN, bg=BG_CARD,
                  font=("Consolas", 9, "bold"), width=34, anchor="w").pack(side="left")
-        tk.Label(ed, text="LCR下限:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(6, 3))
+        tk.Label(ed, text=tr("LCR下限:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(6, 3))
         dark_entry(ed, self.v_lcr, 8).pack(side="left")
-        tk.Label(ed, text="UCR上限:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(10, 3))
+        tk.Label(ed, text=tr("UCR上限:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(10, 3))
         dark_entry(ed, self.v_ucr, 8).pack(side="left")
-        ttk.Button(ed, text="写入阈值 (0x04 0x26)", style="Accent.TButton",
+        ttk.Button(ed, text=tr("写入阈值 (0x04 0x26)"), style="Accent.TButton",
                    command=self._apply_thresh).pack(side="right")
 
         # 卡片 2: 桌面气泡 & Webhook 推送
@@ -100,16 +101,16 @@ class SensorsAlertsPage(ScrollablePage):
         r_a = tk.Frame(b2, bg=BG_CARD)
         r_a.pack(fill="x", pady=(0, 6))
         dark_check(r_a, "开启 Windows 托盘气泡告警", self.v_notify).pack(side="left", padx=(0, 16))
-        tk.Label(r_a, text="CPU 高温预警阈值:", fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(r_a, text=tr("CPU 高温预警阈值:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_spin(r_a, self.v_cpu_warn, 50, 100, 4).pack(side="left", padx=4)
         tk.Label(r_a, text="°C", fg=FG_MUTED, bg=BG_CARD).pack(side="left")
 
         r_b = tk.Frame(b2, bg=BG_CARD)
         r_b.pack(fill="x")
-        tk.Label(r_b, text="Webhook URL:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
+        tk.Label(r_b, text=tr("Webhook URL:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
         dark_entry(r_b, self.v_webhook, 52).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(r_b, text="保存设置", style="Accent.TButton", command=self._save_alerts).pack(side="left", padx=3)
-        ttk.Button(r_b, text="测试推送", style="Ghost.TButton", command=self._test_alert).pack(side="left", padx=3)
+        ttk.Button(r_b, text=tr("保存设置"), style="Accent.TButton", command=self._save_alerts).pack(side="left", padx=3)
+        ttk.Button(r_b, text=tr("测试推送"), style="Ghost.TButton", command=self._test_alert).pack(side="left", padx=3)
 
     def load_sensors(self, refresh_thresh: bool = False) -> None:
         cli = self.app.get_ipmi()
@@ -137,7 +138,7 @@ class SensorsAlertsPage(ScrollablePage):
             tag = "absent" if not sr.available else ("alert" if sr.is_alert else "ok")
             iid = str(sr.sdr.number)
             self.tree.insert("", "end", iid=iid, tags=(tag,), values=(
-                f"#{sr.sdr.number}", sr.sdr.name, sr.sdr.category, sr.value_text, lcr_s, ucr_s, sr.status_text,
+                f"#{sr.sdr.number}", sr.sdr.name, tr(sr.sdr.category), sr.value_text, lcr_s, ucr_s, tr(sr.status_text),
             ))
             if sel_num == sr.sdr.number:
                 self.tree.selection_set(iid)
@@ -183,17 +184,22 @@ class SensorsAlertsPage(ScrollablePage):
         self.app.cfg.cpu_warn_c = int(self.v_cpu_warn.get())
         self.app.cfg.webhook_url = self.v_webhook.get().strip()
         save_config(self.app.cfg)
-        self.app.set_status("告警通知配置已保存")
+        self.app.set_status(tr("告警通知配置已保存"))
 
     def _test_alert(self) -> None:
         self._save_alerts()
         if self.app.cfg.desktop_notify:
-            self.app.tray.show_balloon("Tyan S8030 IPMI Host 测试告警", "桌面气泡通知工作正常")
+            self.app.tray.show_balloon(
+                tr_pair("Tyan S8030 IPMI Host 测试告警", "Tyan S8030 IPMI Host Test Alert"),
+                tr_pair("桌面气泡通知工作正常", "Windows tray balloon notification is working"),
+            )
         url = self.app.cfg.webhook_url
         if url:
             self.app.notifier.send_webhook_async(
-                url, "Tyan S8030 IPMI Host 测试通知", "来自上位机控制台的测试消息",
+                url,
+                tr_pair("Tyan S8030 IPMI Host 测试通知", "Tyan S8030 IPMI Host Test"),
+                tr_pair("来自上位机控制台的测试消息", "Test notification from Tyan S8030 IPMI Host"),
                 on_done=lambda msg: self.app.after(0, lambda m=msg: self.app.set_status(m)),
             )
         else:
-            self.app.set_status("已触发桌面测试通知 (未填写 Webhook URL)")
+            self.app.set_status(tr("已触发桌面测试通知 (未填写 Webhook URL)"))

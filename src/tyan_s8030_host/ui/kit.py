@@ -6,6 +6,8 @@ import tkinter as tk
 from collections import deque
 from tkinter import ttk
 
+from tyan_s8030_host.core.i18n import tr
+
 BG_APP = "#11141C"
 BG_SIDEBAR = "#151924"
 BG_TOPBAR = "#171C28"
@@ -93,7 +95,7 @@ def dark_spin(parent: tk.Widget, var: tk.Variable, lo: int, hi: int, width: int 
 
 def dark_check(parent: tk.Widget, text: str, var: tk.BooleanVar, cmd=None, bg: str = BG_CARD) -> tk.Checkbutton:
     return tk.Checkbutton(
-        parent, text=text, variable=var, command=cmd,
+        parent, text=tr(text), variable=var, command=cmd,
         bg=bg, fg=FG_MAIN, selectcolor=BG_INPUT,
         activebackground=bg, activeforeground=FG_MAIN,
         font=("Microsoft YaHei UI", 9),
@@ -107,10 +109,10 @@ def make_card(parent: tk.Widget, title: str, accent: str = ACCENT_BLUE,
     head = tk.Frame(outer, bg=BG_CARD)
     head.pack(fill="x", padx=12, pady=(10, 4))
     tk.Frame(head, bg=accent, width=3, height=14).pack(side="left", padx=(0, 7))
-    tk.Label(head, text=title, fg=FG_MAIN, bg=BG_CARD,
+    tk.Label(head, text=tr(title), fg=FG_MAIN, bg=BG_CARD,
              font=("Microsoft YaHei UI", 9, "bold")).pack(side="left")
     if subtitle:
-        tk.Label(head, text=subtitle, fg=FG_MUTED, bg=BG_CARD,
+        tk.Label(head, text=tr(subtitle), fg=FG_MUTED, bg=BG_CARD,
                  font=("Microsoft YaHei UI", 8)).pack(side="right")
     body = tk.Frame(outer, bg=BG_CARD)
     body.pack(fill="both", expand=True, padx=12, pady=(2, 10))
@@ -166,14 +168,14 @@ class LiveChart(tk.Frame):
                  max_points: int = 90, height: int = 165) -> None:
         super().__init__(parent, bg=BG_CARD, highlightbackground=BORDER_CLR, highlightthickness=1)
         self._unit = unit
-        self._c1, self._l1 = color1, label1
-        self._c2, self._l2 = color2, label2
+        self._c1, self._l1 = color1, tr(label1)
+        self._c2, self._l2 = color2, tr(label2)
         self._s1: deque[float] = deque(maxlen=max_points)
         self._s2: deque[float] = deque(maxlen=max_points)
 
         hdr = tk.Frame(self, bg=BG_CARD)
         hdr.pack(fill="x", padx=10, pady=(8, 2))
-        tk.Label(hdr, text=title, fg=FG_MAIN, bg=BG_CARD,
+        tk.Label(hdr, text=tr(title), fg=FG_MAIN, bg=BG_CARD,
                  font=("Microsoft YaHei UI", 9, "bold")).pack(side="left")
         self._val_lbl = tk.Label(hdr, text="--", fg=color1, bg=BG_CARD, font=("Consolas", 9, "bold"))
         self._val_lbl.pack(side="right")
@@ -206,7 +208,7 @@ class LiveChart(tk.Frame):
 
         vals = list(self._s1) + (list(self._s2) if self._c2 else [])
         if not vals:
-            cv.create_text(w // 2, h // 2, text="等待实时采样...", fill=FG_MUTED, font=("Microsoft YaHei UI", 9))
+            cv.create_text(w // 2, h // 2, text=tr("等待实时采样..."), fill=FG_MUTED, font=("Microsoft YaHei UI", 9))
             return
 
         lo = min(vals)

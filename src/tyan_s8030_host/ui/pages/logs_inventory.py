@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from typing import TYPE_CHECKING
 
+from tyan_s8030_host.core.i18n import tr, tr_pair
 from tyan_s8030_host.core.ipmi import SELEntry
 from tyan_s8030_host.ui.kit import (
     ACCENT_BLUE,
@@ -46,16 +47,16 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_sel_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text="  SEL 硬件事件日志  ")
+        self.nb.add(tab, text=tr("  SEL 硬件事件日志  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
-        self.v_sel_info = tk.StringVar(value="SEL 条数: -- | BMC 时钟: --")
+        self.v_sel_info = tk.StringVar(value=tr("SEL 条数: -- | BMC 时钟: --"))
         tk.Label(bar, textvariable=self.v_sel_info, fg=FG_SUB, bg=BG_CARD, font=("Consolas", 9)).pack(side="left")
-        ttk.Button(bar, text="清空 SEL", style="Danger.TButton", command=self._clear_sel).pack(side="right", padx=(4, 0))
-        ttk.Button(bar, text="导出 TXT", style="Ghost.TButton", command=self._export_sel).pack(side="right", padx=4)
-        ttk.Button(bar, text="同步本机时间", style="Ghost.TButton", command=self.app.sync_sel_time).pack(side="right", padx=4)
-        ttk.Button(bar, text="刷新 SEL", style="Accent.TButton", command=self.load_sel).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("清空 SEL"), style="Danger.TButton", command=self._clear_sel).pack(side="right", padx=(4, 0))
+        ttk.Button(bar, text=tr("导出 TXT"), style="Ghost.TButton", command=self._export_sel).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("同步本机时间"), style="Ghost.TButton", command=self.app.sync_sel_time).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("刷新 SEL"), style="Accent.TButton", command=self.load_sel).pack(side="right", padx=4)
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))
@@ -66,7 +67,7 @@ class LogsInventoryPage(tk.Frame):
             ("sensor", "传感器", 145, "w"), ("dir", "方向", 56, "center"),
             ("desc", "事件详情", 290, "w"), ("hex", "原始字节", 86, "center"),
         ):
-            self.sel_tree.heading(cid, text=txt)
+            self.sel_tree.heading(cid, text=tr(txt))
             self.sel_tree.column(cid, width=w, anchor=anc)
         self.sel_tree.tag_configure("crit", foreground=ACCENT_RED)
         self.sel_tree.tag_configure("ok", foreground=ACCENT_GREEN)
@@ -78,29 +79,29 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_audit_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text="  BMC 审计与系统日志  ")
+        self.nb.add(tab, text=tr("  BMC 审计与系统日志  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
         self.v_log_kind = tk.StringVar(value="audit")
         for val, lbl in (("audit", "安全审计日志"), ("system", "BMC 系统日志")):
             tk.Radiobutton(
-                bar, text=lbl, value=val, variable=self.v_log_kind, command=self.load_bmc_logs,
+                bar, text=tr(lbl), value=val, variable=self.v_log_kind, command=self.load_bmc_logs,
                 indicatoron=False, bg=BG_CARD2, fg=FG_MAIN, selectcolor=ACCENT_BLUE,
                 activebackground="#2E3548", activeforeground="#FFFFFF", relief="flat",
                 padx=10, pady=3, font=("Microsoft YaHei UI", 9),
             ).pack(side="left", padx=(0, 6))
-        tk.Label(bar, text="过滤:", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(8, 4))
+        tk.Label(bar, text=tr("过滤:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(8, 4))
         self.v_log_kw = tk.StringVar(value="")
         dark_entry(bar, self.v_log_kw, 24).pack(side="left")
         self.v_log_kw.trace_add("write", lambda *_: self._render_audit())
-        ttk.Button(bar, text="刷新日志", style="Accent.TButton", command=self.load_bmc_logs).pack(side="right")
+        ttk.Button(bar, text=tr("刷新日志"), style="Accent.TButton", command=self.load_bmc_logs).pack(side="right")
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         self.audit_tree = ttk.Treeview(tw, columns=("id", "time", "msg"), show="headings", style="Dark.Treeview")
         for cid, txt, w, anc in (("id", "#ID", 64, "center"), ("time", "时间 (UTC+8)", 152, "center"), ("msg", "日志内容", 580, "w")):
-            self.audit_tree.heading(cid, text=txt)
+            self.audit_tree.heading(cid, text=tr(txt))
             self.audit_tree.column(cid, width=w, anchor=anc)
         sb = ttk.Scrollbar(tw, orient="vertical", command=self.audit_tree.yview, style="Dark.Vertical.TScrollbar")
         self.audit_tree.configure(yscrollcommand=sb.set)
@@ -109,14 +110,14 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_inv_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text="  完整硬件资产 (CPU/内存/硬盘/PCIe)  ")
+        self.nb.add(tab, text=tr("  完整硬件资产 (CPU/内存/硬盘/PCIe)  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
-        self.v_inv_sum = tk.StringVar(value="点击「刷新全机资产」通过 Redfish 读取 CPU / 8通道内存 / 存储 / PCIe 清单")
+        self.v_inv_sum = tk.StringVar(value=tr("点击「刷新全机资产」通过 Redfish 读取 CPU / 8通道内存 / 存储 / PCIe 清单"))
         tk.Label(bar, textvariable=self.v_inv_sum, fg=FG_SUB, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left")
-        ttk.Button(bar, text="导出资产清单", style="Ghost.TButton", command=self._export_inv).pack(side="right", padx=(4, 0))
-        ttk.Button(bar, text="刷新全机资产", style="Accent.TButton", command=self.load_inventory).pack(side="right")
+        ttk.Button(bar, text=tr("导出资产清单"), style="Ghost.TButton", command=self._export_inv).pack(side="right", padx=(4, 0))
+        ttk.Button(bar, text=tr("刷新全机资产"), style="Accent.TButton", command=self.load_inventory).pack(side="right")
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))
@@ -125,7 +126,7 @@ class LogsInventoryPage(tk.Frame):
             ("cat", "类别", 96, "center"), ("slot", "槽位 / ID", 130, "w"),
             ("model", "型号 / 规格", 240, "w"), ("detail", "详细参数 / SN", 340, "w"),
         ):
-            self.inv_tree.heading(cid, text=txt)
+            self.inv_tree.heading(cid, text=tr(txt))
             self.inv_tree.column(cid, width=w, anchor=anc)
         sb = ttk.Scrollbar(tw, orient="vertical", command=self.inv_tree.yview, style="Dark.Vertical.TScrollbar")
         self.inv_tree.configure(yscrollcommand=sb.set)
@@ -149,11 +150,14 @@ class LogsInventoryPage(tk.Frame):
                 tag = "crit" if e.is_critical else ("ok" if e.direction == "恢复" else "norm")
                 self.sel_tree.insert("", "end", tags=(tag,), values=(
                     f"#{e.record_id}", e.timestamp_str, f"{e.sensor_name} (#{e.sensor_num})",
-                    e.direction, e.event_desc, e.detail_hex,
+                    tr(e.direction), e.event_desc, e.detail_hex,
                 ))
             tz8 = datetime.timezone(datetime.timedelta(hours=8))
             dt_s = datetime.datetime.fromtimestamp(ts, tz=tz8).strftime("%Y-%m-%d %H:%M:%S")
-            self.v_sel_info.set(f"共 {len(entries)} 条 SEL 记录  |  BMC 时钟: {dt_s}")
+            self.v_sel_info.set(tr_pair(
+                f"共 {len(entries)} 条 SEL 记录  |  BMC 时钟: {dt_s}",
+                f"{len(entries)} SEL Entries  |  BMC Clock: {dt_s}",
+            ))
             self.app.set_status(f"已刷新 {len(entries)} 条 SEL 硬件日志")
 
         self.app.run_bg(task, done)
@@ -207,11 +211,13 @@ class LogsInventoryPage(tk.Frame):
             cat_map = (("cpu", "处理器"), ("memory", "内存条"), ("storage", "存储设备"), ("pcie", "PCIe 设备"))
             for key, label in cat_map:
                 for row in inv.get(key, []):
-                    self.inv_tree.insert("", "end", values=(label, row["slot"], row["model"], row["detail"]))
-            self.v_inv_sum.set(
+                    self.inv_tree.insert("", "end", values=(tr(label), row["slot"], row["model"], row["detail"]))
+            self.v_inv_sum.set(tr_pair(
                 f"CPU: {len(inv['cpu'])} 颗  |  内存: {len(inv['memory'])} 条  |  "
-                f"存储: {len(inv['storage'])} 项  |  在位 PCIe: {len(inv['pcie'])} 个"
-            )
+                f"存储: {len(inv['storage'])} 项  |  在位 PCIe: {len(inv['pcie'])} 个",
+                f"CPU: {len(inv['cpu'])}  |  DIMMs: {len(inv['memory'])}  |  "
+                f"Storage: {len(inv['storage'])}  |  Present PCIe: {len(inv['pcie'])}",
+            ))
             self.app.set_status("全机硬件资产清单刷新完成")
 
         self.app.run_bg(rest.get_inventory, done)
