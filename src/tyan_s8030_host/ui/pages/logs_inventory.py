@@ -47,16 +47,16 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_sel_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text=tr("  SEL 硬件事件日志  "))
+        self.nb.add(tab, text=tr("  SEL 日志  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
-        self.v_sel_info = tk.StringVar(value=tr("SEL 条数: -- | BMC 时钟: --"))
+        self.v_sel_info = tk.StringVar(value=tr("SEL: -- | BMC 时钟: --"))
         tk.Label(bar, textvariable=self.v_sel_info, fg=FG_SUB, bg=BG_CARD, font=("Consolas", 9)).pack(side="left")
-        ttk.Button(bar, text=tr("清空 SEL"), style="Danger.TButton", command=self._clear_sel).pack(side="right", padx=(4, 0))
-        ttk.Button(bar, text=tr("导出 TXT"), style="Ghost.TButton", command=self._export_sel).pack(side="right", padx=4)
-        ttk.Button(bar, text=tr("同步本机时间"), style="Ghost.TButton", command=self.app.sync_sel_time).pack(side="right", padx=4)
-        ttk.Button(bar, text=tr("刷新 SEL"), style="Accent.TButton", command=self.load_sel).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("清空"), style="Danger.TButton", command=self._clear_sel).pack(side="right", padx=(4, 0))
+        ttk.Button(bar, text=tr("导出"), style="Ghost.TButton", command=self._export_sel).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("同步时间"), style="Ghost.TButton", command=self.app.sync_sel_time).pack(side="right", padx=4)
+        ttk.Button(bar, text=tr("刷新"), style="Accent.TButton", command=self.load_sel).pack(side="right", padx=4)
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))
@@ -79,12 +79,12 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_audit_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text=tr("  BMC 审计与系统日志  "))
+        self.nb.add(tab, text=tr("  审计 / 系统日志  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
         self.v_log_kind = tk.StringVar(value="audit")
-        for val, lbl in (("audit", "安全审计日志"), ("system", "BMC 系统日志")):
+        for val, lbl in (("audit", "审计日志"), ("system", "系统日志")):
             tk.Radiobutton(
                 bar, text=tr(lbl), value=val, variable=self.v_log_kind, command=self.load_bmc_logs,
                 indicatoron=False, bg=BG_CARD2, fg=FG_MAIN, selectcolor=ACCENT_BLUE,
@@ -95,12 +95,12 @@ class LogsInventoryPage(tk.Frame):
         self.v_log_kw = tk.StringVar(value="")
         dark_entry(bar, self.v_log_kw, 24).pack(side="left")
         self.v_log_kw.trace_add("write", lambda *_: self._render_audit())
-        ttk.Button(bar, text=tr("刷新日志"), style="Accent.TButton", command=self.load_bmc_logs).pack(side="right")
+        ttk.Button(bar, text=tr("刷新"), style="Accent.TButton", command=self.load_bmc_logs).pack(side="right")
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         self.audit_tree = ttk.Treeview(tw, columns=("id", "time", "msg"), show="headings", style="Dark.Treeview")
-        for cid, txt, w, anc in (("id", "#ID", 64, "center"), ("time", "时间 (UTC+8)", 152, "center"), ("msg", "日志内容", 580, "w")):
+        for cid, txt, w, anc in (("id", "#ID", 64, "center"), ("time", "时间 (UTC+8)", 152, "center"), ("msg", "内容", 580, "w")):
             self.audit_tree.heading(cid, text=tr(txt))
             self.audit_tree.column(cid, width=w, anchor=anc)
         sb = ttk.Scrollbar(tw, orient="vertical", command=self.audit_tree.yview, style="Dark.Vertical.TScrollbar")
@@ -110,14 +110,14 @@ class LogsInventoryPage(tk.Frame):
 
     def _build_inv_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text=tr("  完整硬件资产 (CPU/内存/硬盘/PCIe)  "))
+        self.nb.add(tab, text=tr("  硬件资产  "))
 
         bar = tk.Frame(tab, bg=BG_CARD)
         bar.pack(fill="x", padx=10, pady=(10, 6))
-        self.v_inv_sum = tk.StringVar(value=tr("点击「刷新全机资产」通过 Redfish 读取 CPU / 8通道内存 / 存储 / PCIe 清单"))
+        self.v_inv_sum = tk.StringVar(value=tr("点击刷新读取硬件资产"))
         tk.Label(bar, textvariable=self.v_inv_sum, fg=FG_SUB, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left")
-        ttk.Button(bar, text=tr("导出资产清单"), style="Ghost.TButton", command=self._export_inv).pack(side="right", padx=(4, 0))
-        ttk.Button(bar, text=tr("刷新全机资产"), style="Accent.TButton", command=self.load_inventory).pack(side="right")
+        ttk.Button(bar, text=tr("导出"), style="Ghost.TButton", command=self._export_inv).pack(side="right", padx=(4, 0))
+        ttk.Button(bar, text=tr("刷新"), style="Accent.TButton", command=self.load_inventory).pack(side="right")
 
         tw = tk.Frame(tab, bg=BG_INPUT)
         tw.pack(fill="both", expand=True, padx=10, pady=(0, 10))

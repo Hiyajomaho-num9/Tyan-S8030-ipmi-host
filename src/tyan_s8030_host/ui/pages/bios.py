@@ -39,7 +39,7 @@ class BiosPage(tk.Frame):
         self.selected: BiosAttrItem | None = None
 
         # 顶部筛选条
-        top_c, top_b = make_card(self, "远程 BIOS 设置 (Redfish Bios/SD，修改将于下次重启生效)", ACCENT_BLUE)
+        top_c, top_b = make_card(self, "BIOS 设置 (Redfish)", ACCENT_BLUE, "重启生效")
         top_c.pack(fill="x", padx=12, pady=(12, 8))
 
         r1 = tk.Frame(top_b, bg=BG_CARD)
@@ -60,11 +60,11 @@ class BiosPage(tk.Frame):
         cb.bind("<<ComboboxSelected>>", lambda _e: self.render_tree())
 
         self.v_only_diff = tk.BooleanVar(value=False)
-        dark_check(r1, "仅看已改/待生效", self.v_only_diff, self.render_tree).pack(side="left")
+        dark_check(r1, "仅看改动", self.v_only_diff, self.render_tree).pack(side="left")
 
         self.v_count = tk.StringVar(value=tr("未加载"))
         tk.Label(r1, textvariable=self.v_count, fg=FG_MUTED, bg=BG_CARD, font=("Consolas", 8)).pack(side="right", padx=(8, 0))
-        ttk.Button(r1, text=tr("刷新 BIOS 属性"), style="Accent.TButton", command=self.load_bios).pack(side="right")
+        ttk.Button(r1, text=tr("刷新"), style="Accent.TButton", command=self.load_bios).pack(side="right")
 
         # 中部列表
         mid = tk.Frame(self, bg=BG_INPUT, highlightbackground=BORDER_CLR, highlightthickness=1)
@@ -72,10 +72,10 @@ class BiosPage(tk.Frame):
         cols = ("name", "display", "cur", "pend", "type")
         self.tree = ttk.Treeview(mid, columns=cols, show="headings", style="Dark.Treeview")
         for cid, txt, w, anc in (
-            ("name", "属性代码", 150, "w"),
-            ("display", "BIOS 选项说明", 260, "w"),
+            ("name", "属性", 150, "w"),
+            ("display", "说明", 260, "w"),
             ("cur", "当前值", 140, "w"),
-            ("pend", "待生效 / 队列值", 150, "w"),
+            ("pend", "待生效", 150, "w"),
             ("type", "类型", 88, "center"),
         ):
             self.tree.heading(cid, text=tr(txt))
@@ -90,9 +90,9 @@ class BiosPage(tk.Frame):
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
         # 底部编辑器
-        ed_c, ed_b = make_card(self, "修改选中项并批量提交", ACCENT_AMBER)
+        ed_c, ed_b = make_card(self, "编辑选中项", ACCENT_AMBER)
         ed_c.pack(fill="x", padx=12, pady=(0, 12))
-        self.v_sel_title = tk.StringVar(value=tr("请在上方列表中点击一个 BIOS 选项"))
+        self.v_sel_title = tk.StringVar(value=tr("选择上方属性以编辑"))
         self.v_sel_help = tk.StringVar(value="")
         tk.Label(ed_b, textvariable=self.v_sel_title, fg=ACCENT_CYAN, bg=BG_CARD,
                  font=("Consolas", 9, "bold"), anchor="w").pack(fill="x")
@@ -105,11 +105,11 @@ class BiosPage(tk.Frame):
         self.v_edit_val = tk.StringVar(value="")
         self.cb_val = ttk.Combobox(ctl, textvariable=self.v_edit_val, style="Dark.TCombobox", width=30)
         self.cb_val.pack(side="left", padx=(0, 8))
-        ttk.Button(ctl, text=tr("加入提交队列"), style="Ghost.TButton", command=self._stage_edit).pack(side="left", padx=3)
-        ttk.Button(ctl, text=tr("移出队列"), style="Ghost.TButton", command=self._unstage_selected).pack(side="left", padx=3)
-        ttk.Button(ctl, text=tr("清空队列"), style="Ghost.TButton", command=self._clear_queue).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("加入队列"), style="Ghost.TButton", command=self._stage_edit).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("移出"), style="Ghost.TButton", command=self._unstage_selected).pack(side="left", padx=3)
+        ttk.Button(ctl, text=tr("清空"), style="Ghost.TButton", command=self._clear_queue).pack(side="left", padx=3)
 
-        self.btn_commit = ttk.Button(ctl, text=tr_pair("提交到 BMC (0 项)", "Commit to BMC (0)"), style="Accent.TButton", command=self._commit_queue)
+        self.btn_commit = ttk.Button(ctl, text=tr_pair("提交 (0)", "Commit (0)"), style="Accent.TButton", command=self._commit_queue)
         self.btn_commit.pack(side="right")
 
     def load_bios(self) -> None:
@@ -148,8 +148,8 @@ class BiosPage(tk.Frame):
                 it.name, it.display_name, str(it.current), pend_txt, ro_txt,
             ))
             shown += 1
-        self.v_count.set(tr_pair(f"显示 {shown} / 共 {len(self.items)} 项", f"Showing {shown} / {len(self.items)}"))
-        self.btn_commit.configure(text=tr_pair(f"提交到 BMC ({len(self.queue)} 项)", f"Commit to BMC ({len(self.queue)})"))
+        self.v_count.set(tr_pair(f"{shown} / {len(self.items)}", f"{shown} / {len(self.items)}"))
+        self.btn_commit.configure(text=tr_pair(f"提交 ({len(self.queue)})", f"Commit ({len(self.queue)})"))
 
     def _on_select(self, _e=None) -> None:
         sel = self.tree.selection()

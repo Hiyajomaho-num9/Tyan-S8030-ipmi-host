@@ -50,7 +50,7 @@ class DashboardPage(ScrollablePage):
         self.v_fan = tk.StringVar(value="--")
         self.v_fan_sub = tk.StringVar(value=tr("PSU0 -- | PSU1 -- RPM"))
         self.v_hw = tk.StringVar(value="TYAN S8030")
-        self.v_hw_sub = tk.StringVar(value=tr("等待读取 BMC 固件与 FRU..."))
+        self.v_hw_sub = tk.StringVar(value=tr("等待读取固件..."))
 
         def metric(col_idx: int, title: str, big: tk.StringVar, sub: tk.StringVar, accent: str) -> tk.Label:
             c = tk.Frame(hero, bg=BG_CARD, highlightbackground=BORDER_CLR, highlightthickness=1, padx=11, pady=10)
@@ -62,38 +62,38 @@ class DashboardPage(ScrollablePage):
                      anchor="w", justify="left", wraplength=208).pack(fill="x")
             return lbl
 
-        self.lbl_pwr = metric(0, "主机状态 / 整机功耗", self.v_pwr, self.v_pwr_sub, ACCENT_GREEN)
-        self.lbl_temp = metric(1, "CPU Tctl 实时温度", self.v_temp, self.v_temp_sub, ACCENT_CYAN)
-        self.lbl_fan = metric(2, "风扇与告警状态", self.v_fan, self.v_fan_sub, ACCENT_AMBER)
-        metric(3, "主板与固件版本", self.v_hw, self.v_hw_sub, FG_MAIN)
+        self.lbl_pwr = metric(0, "主机功耗", self.v_pwr, self.v_pwr_sub, ACCENT_GREEN)
+        self.lbl_temp = metric(1, "CPU 温度", self.v_temp, self.v_temp_sub, ACCENT_CYAN)
+        self.lbl_fan = metric(2, "风扇状态", self.v_fan, self.v_fan_sub, ACCENT_AMBER)
+        metric(3, "主板固件", self.v_hw, self.v_hw_sub, FG_MAIN)
 
         # 中部 2 张实时趋势折线图
         charts = tk.Frame(b, bg=BG_PAGE)
         charts.pack(fill="x", padx=12, pady=(0, 8))
-        self.chart_pwr = LiveChart(charts, "整机实时功耗趋势 (DCMI)", "W", ACCENT_BLUE, "功耗", height=175)
+        self.chart_pwr = LiveChart(charts, "实时功耗 (W)", "W", ACCENT_BLUE, "功耗", height=175)
         self.chart_pwr.pack(side="left", fill="both", expand=True, padx=(0, 8))
-        self.chart_temp = LiveChart(charts, "核心温度趋势", "°C", ACCENT_RED, "CPU",
+        self.chart_temp = LiveChart(charts, "温度趋势 (°C)", "°C", ACCENT_RED, "CPU",
                                     color2=ACCENT_AMBER, label2="MOSFET", height=175)
         self.chart_temp.pack(side="left", fill="both", expand=True)
 
         # 风扇实时快照条 + 快捷控制台入口
-        q_outer, q_body = make_card(b, "快捷操作与实时风扇概览", ACCENT_BLUE)
+        q_outer, q_body = make_card(b, "快捷操作", ACCENT_BLUE)
         q_outer.pack(fill="x", padx=12, pady=(0, 12))
-        self.v_fan_strip = tk.StringVar(value=tr("等待风扇遥测..."))
+        self.v_fan_strip = tk.StringVar(value=tr("等待遥测..."))
         tk.Label(q_body, textvariable=self.v_fan_strip, fg=FG_SUB, bg=BG_INPUT,
                  font=("Consolas", 9), anchor="w", padx=10, pady=7).pack(fill="x", pady=(0, 8))
 
         btns = tk.Frame(q_body, bg=BG_CARD)
         btns.pack(fill="x")
-        ttk.Button(btns, text=tr("打开 HTML5 KVM 远程桌面"), style="Accent.TButton",
+        ttk.Button(btns, text=tr("HTML5 KVM"), style="Accent.TButton",
                    command=lambda: app.open_remote_window("kvm")).pack(side="left", padx=(0, 6))
-        ttk.Button(btns, text=tr("切换蜂鸣器静音/开启"), style="Ghost.TButton",
+        ttk.Button(btns, text=tr("切换蜂鸣器"), style="Ghost.TButton",
                    command=app.toggle_beeper).pack(side="left", padx=4)
-        ttk.Button(btns, text=tr("UID 定位灯闪 15s"), style="Ghost.TButton",
+        ttk.Button(btns, text=tr("UID 闪 15s"), style="Ghost.TButton",
                    command=lambda: app.do_uid(15, False)).pack(side="left", padx=4)
-        ttk.Button(btns, text=tr("同步本机时间到 BMC"), style="Ghost.TButton",
+        ttk.Button(btns, text=tr("同步时间"), style="Ghost.TButton",
                    command=app.sync_sel_time).pack(side="left", padx=4)
-        ttk.Button(btns, text=tr("跳转风扇调速"), style="Ghost.TButton",
+        ttk.Button(btns, text=tr("风扇控制"), style="Ghost.TButton",
                    command=lambda: app.select_page("fans")).pack(side="right")
 
     def update_quick(self, qt: QuickTelemetry) -> None:

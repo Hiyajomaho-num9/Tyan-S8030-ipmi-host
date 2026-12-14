@@ -56,16 +56,16 @@ from tyan_s8030_host.ui.pages.system_tools import SystemToolsPage
 
 NAV_GROUPS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     ("监控与控制", (
-        ("dashboard", "总览与趋势曲线"),
-        ("fans", "风扇与静音曲线"),
-        ("remote", "远程 KVM 与介质"),
-        ("sensors", "传感器与告警"),
+        ("dashboard", "总览"),
+        ("fans", "风扇控制"),
+        ("remote", "远程 KVM"),
+        ("sensors", "传感器"),
     )),
     ("平台与系统", (
-        ("power", "电源与硬件开关"),
-        ("bios", "远程 BIOS 设置"),
-        ("logs", "日志与硬件资产"),
-        ("system", "系统与进阶工具"),
+        ("power", "电源开关"),
+        ("bios", "BIOS 设置"),
+        ("logs", "日志资产"),
+        ("system", "系统工具"),
     )),
 )
 
@@ -109,15 +109,15 @@ class S8030IpmiHostApp(tk.Tk):
         self.v_auto_poll = tk.BooleanVar(value=bool(self.cfg.bmc_host and self.cfg.bmc_pass))
         self.v_autostart = tk.BooleanVar(value=is_autostart_enabled())
         self.v_status = tk.StringVar(
-            value=tr("就绪，正在连接 BMC...") if (self.cfg.bmc_host and self.cfg.bmc_pass)
-            else tr("请输入 BMC IP、账号和密码后点击「连接」")
+            value=tr("正在连接 BMC...") if (self.cfg.bmc_host and self.cfg.bmc_pass)
+            else tr("请输入 BMC IP、账号和密码后连接")
         )
 
         self.v_pill_pwr = tk.StringVar(value="PWR: --")
         self.v_pill_watt = tk.StringVar(value="-- W")
         self.v_pill_temp = tk.StringVar(value="CPU --°C")
-        self.v_pill_beep = tk.StringVar(value=tr("蜂鸣器: --"))
-        self.v_side_iso = tk.StringVar(value=tr("虚拟光驱: 未挂载"))
+        self.v_pill_beep = tk.StringVar(value=tr("蜂鸣: --"))
+        self.v_side_iso = tk.StringVar(value=tr("光驱: 未挂载"))
         self.v_side_fw = tk.StringVar(value=tr("BMC: 未连接"))
 
         ico_dir = os.path.join(tempfile.gettempdir(), "tyan_s8030_ipmi_host_icons")
@@ -248,7 +248,7 @@ class S8030IpmiHostApp(tk.Tk):
         side_foot = tk.Frame(side, bg=BG_CARD2, highlightbackground=BORDER_CLR, highlightthickness=1)
         side_foot.pack(side="bottom", fill="x", padx=10, pady=10)
         ttk.Button(
-            side_foot, text=tr("一键打开 HTML5 KVM"), style="Accent.TButton",
+            side_foot, text=tr("打开 KVM"), style="Accent.TButton",
             command=lambda: self.open_remote_window("kvm"),
         ).pack(fill="x", padx=8, pady=(8, 6))
         self.lbl_side_iso = tk.Label(
@@ -296,8 +296,8 @@ class S8030IpmiHostApp(tk.Tk):
         tk.Label(foot, textvariable=self.v_status, fg=FG_SUB, bg=BG_TOPBAR,
                  font=("Microsoft YaHei UI", 8), anchor="w").pack(side="left", padx=12, pady=5)
         ttk.Button(foot, text=tr("退出"), style="Danger.TButton", command=self.quit_app).pack(side="right", padx=(4, 10), pady=4)
-        ttk.Button(foot, text=tr("缩到托盘"), style="Ghost.TButton", command=self.hide_to_tray).pack(side="right", padx=4, pady=4)
-        ttk.Button(foot, text=tr("立即刷新"), style="Ghost.TButton",
+        ttk.Button(foot, text=tr("托盘"), style="Ghost.TButton", command=self.hide_to_tray).pack(side="right", padx=4, pady=4)
+        ttk.Button(foot, text=tr("刷新"), style="Ghost.TButton",
                    command=lambda: self.refresh_async(is_poll=False)).pack(side="right", padx=4, pady=4)
 
     def toggle_language(self, target_lang: str | None = None) -> None:
@@ -767,7 +767,7 @@ class S8030IpmiHostApp(tk.Tk):
                 self.v_side_iso.set(f"ISO: {st.iso_name[:16]}")
                 self.lbl_side_iso.configure(fg=ACCENT_GREEN)
             else:
-                self.v_side_iso.set(tr("虚拟光驱: 未挂载"))
+                self.v_side_iso.set(tr("光驱: 未挂载"))
                 self.lbl_side_iso.configure(fg=FG_MUTED)
 
         self.after(0, apply_ui)

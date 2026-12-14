@@ -128,11 +128,11 @@ class FansPage(ScrollablePage):
         b = self.body
 
         # 卡片 1: 0x00~0x05 独立手动/自动 PWM
-        c1, b1 = make_card(b, "独立 PWM 通道控制 (0x00 ~ 0x05)", ACCENT_BLUE,
-                           "拖动滑块不立即下发，点击「应用」仅改动单路")
+        c1, b1 = make_card(b, "PWM 通道控制 (0x00 ~ 0x05)", ACCENT_BLUE,
+                           "点击应用后生效")
         c1.pack(fill="x", padx=12, pady=(12, 8))
         b1.columnconfigure(4, weight=1)
-        headers = ("ID", "风扇通道", "当前转速", "BMC 状态", "目标占空比", "值", "", "", "", "托管")
+        headers = ("ID", "通道", "转速", "状态", "目标 PWM", "值", "", "", "", "曲线")
         for i, h in enumerate(headers):
             tk.Label(b1, text=tr(h), fg=FG_MUTED, bg=BG_CARD,
                      font=("Microsoft YaHei UI", 8, "bold")).grid(row=0, column=i, padx=4, pady=(0, 4))
@@ -145,20 +145,20 @@ class FansPage(ScrollablePage):
         tk.Label(foot1, textvariable=self.v_psu_fan, fg=FG_MUTED, bg=BG_CARD, font=("Consolas", 9)).pack(side="left")
 
         self.v_restore_start = tk.BooleanVar(value=app.cfg.restore_pwm_on_start)
-        dark_check(foot1, "软件启动自动恢复已保存手动 PWM", self.v_restore_start,
+        dark_check(foot1, "启动自动恢复 PWM", self.v_restore_start,
                    self._on_restore_toggle).pack(side="right", padx=(8, 0))
-        ttk.Button(foot1, text=tr("保存当前手动 PWM"), style="Accent.TButton",
+        ttk.Button(foot1, text=tr("保存 PWM"), style="Accent.TButton",
                    command=self._save_current_pwm).pack(side="right", padx=4)
-        ttk.Button(foot1, text=tr("全部恢复自动"), style="Ghost.TButton",
+        ttk.Button(foot1, text=tr("全部自动"), style="Ghost.TButton",
                    command=app.all_auto_confirm).pack(side="right", padx=4)
 
-        # 卡片 2: 分通道自定义软件静音曲线
-        c2, b2 = make_card(b, "分通道自定义软件静音温控曲线 (上位机运行期间生效)", ACCENT_CYAN,
-                           "可仅托管静音扇，暴力扇不勾选则完全不动")
+        # 卡片 2: 分通道自定义软件温控曲线
+        c2, b2 = make_card(b, "自定义温控曲线", ACCENT_CYAN,
+                           "按通道独立启用")
         c2.pack(fill="x", padx=12, pady=(0, 8))
         r1 = tk.Frame(b2, bg=BG_CARD)
         r1.pack(fill="x", pady=(0, 6))
-        tk.Label(r1, text=tr("选择通道:"), fg=FG_MUTED, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left")
+        tk.Label(r1, text=tr("通道:"), fg=FG_MUTED, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left")
         self.v_curve_ch = tk.StringVar(value=f"0x02 {tr(CHANNELS[2].label)}")
         cb_ch = ttk.Combobox(r1, textvariable=self.v_curve_ch, state="readonly", style="Dark.TCombobox",
                              values=[f"0x{c.pwm_id:02X} {tr(c.label)}" for c in CHANNELS], width=25)
@@ -166,7 +166,7 @@ class FansPage(ScrollablePage):
         cb_ch.bind("<<ComboboxSelected>>", lambda _e: self._load_curve_ui())
 
         self.v_curve_en = tk.BooleanVar(value=False)
-        dark_check(r1, "启用该通道软件温控曲线", self.v_curve_en).pack(side="left", padx=(0, 12))
+        dark_check(r1, "启用曲线", self.v_curve_en).pack(side="left", padx=(0, 12))
         tk.Label(r1, text=tr("温度源:"), fg=FG_MUTED, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left")
         self.v_curve_src = tk.StringVar(value="cpu")
         ttk.Combobox(r1, textvariable=self.v_curve_src, state="readonly", style="Dark.TCombobox",
@@ -178,7 +178,7 @@ class FansPage(ScrollablePage):
         self.v_t2, self.v_d2 = tk.IntVar(value=70), tk.IntVar(value=60)
         self.v_t3, self.v_d3 = tk.IntVar(value=85), tk.IntVar(value=90)
         self.v_hyst = tk.IntVar(value=2)
-        for lbl, tv, dv in (("低温点", self.v_t1, self.v_d1), ("中温点", self.v_t2, self.v_d2), ("高温点", self.v_t3, self.v_d3)):
+        for lbl, tv, dv in (("低温", self.v_t1, self.v_d1), ("中温", self.v_t2, self.v_d2), ("高温", self.v_t3, self.v_d3)):
             tk.Label(r2, text=f"{tr(lbl)}:", fg=FG_MUTED, bg=BG_CARD, font=("Microsoft YaHei UI", 9)).pack(side="left", padx=(0, 3))
             dark_spin(r2, tv, 20, 105, 4).pack(side="left")
             tk.Label(r2, text="°C→", fg=FG_MUTED, bg=BG_CARD).pack(side="left")
@@ -187,13 +187,13 @@ class FansPage(ScrollablePage):
         tk.Label(r2, text=tr("迟滞±:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_spin(r2, self.v_hyst, 1, 10, 3).pack(side="left")
         tk.Label(r2, text="°C", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(1, 8))
-        ttk.Button(r2, text=tr("保存该通道曲线"), style="Accent.TButton", command=self._save_curve_ui).pack(side="right")
+        ttk.Button(r2, text=tr("保存曲线"), style="Accent.TButton", command=self._save_curve_ui).pack(side="right")
 
         self._load_curve_ui()
 
         # 卡片 3: TYAN 底层 FSC & Floor Duty
-        c3, b3 = make_card(b, "TYAN BMC 底层温控参数 (写入 EEPROM)", ACCENT_AMBER,
-                           "Floor Duty 同时影响 0x00~0x07 全部通道")
+        c3, b3 = make_card(b, "底层温控 (EEPROM)", ACCENT_AMBER,
+                           "Floor Duty 作用于全部通道")
         c3.pack(fill="x", padx=12, pady=(0, 12))
         self.v_fsc = tk.StringVar(value=tr("FSC: --"))
         self.v_floor_en = tk.BooleanVar(value=True)
@@ -201,10 +201,10 @@ class FansPage(ScrollablePage):
         tk.Label(b3, textvariable=self.v_fsc, fg=FG_MAIN, bg=BG_CARD, font=("Consolas", 9, "bold"), width=18, anchor="w").pack(side="left")
         ttk.Button(b3, text=tr("开启 FSC"), style="Ghost.TButton", command=lambda: app.set_fsc(True)).pack(side="left", padx=3)
         ttk.Button(b3, text=tr("关闭 FSC"), style="Danger.TButton", command=lambda: app.set_fsc(False)).pack(side="left", padx=(3, 18))
-        dark_check(b3, "全局 Floor Duty 下限", self.v_floor_en).pack(side="left")
+        dark_check(b3, "Floor Duty 下限", self.v_floor_en).pack(side="left")
         dark_spin(b3, self.v_floor_duty, 0, 100, 4).pack(side="left", padx=4)
         tk.Label(b3, text="%", fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 8))
-        ttk.Button(b3, text=tr("应用 Floor Duty"), style="Accent.TButton",
+        ttk.Button(b3, text=tr("应用下限"), style="Accent.TButton",
                    command=lambda: app.apply_floor_duty(self.v_floor_en.get(), self.v_floor_duty.get())).pack(side="left")
 
     def _selected_curve_pwm_id(self) -> int:

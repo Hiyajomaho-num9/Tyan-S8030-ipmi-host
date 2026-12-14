@@ -70,7 +70,7 @@ class SystemToolsPage(tk.Frame):
         b = page.body
 
         # 网络配置
-        c1, b1 = make_card(b, "BMC 网络接口设置 (/api/settings/network)", ACCENT_BLUE)
+        c1, b1 = make_card(b, "BMC 网络", ACCENT_BLUE)
         c1.pack(fill="x", padx=10, pady=(10, 8))
         self.v_iface = tk.StringVar(value="eth0")
         self.v_dhcp = tk.BooleanVar(value=False)
@@ -85,19 +85,19 @@ class SystemToolsPage(tk.Frame):
         self.cb_iface = ttk.Combobox(nr1, textvariable=self.v_iface, state="readonly", style="Dark.TCombobox", width=12)
         self.cb_iface.pack(side="left", padx=(4, 12))
         self.cb_iface.bind("<<ComboboxSelected>>", lambda _e: self._fill_selected_net())
-        dark_check(nr1, "启用 IPv4 DHCP", self.v_dhcp).pack(side="left", padx=(0, 12))
+        dark_check(nr1, "DHCP", self.v_dhcp).pack(side="left", padx=(0, 12))
         tk.Label(nr1, textvariable=self.v_mac, fg=FG_MUTED, bg=BG_CARD, font=("Consolas", 9)).pack(side="left")
-        ttk.Button(nr1, text=tr("读取网络/NTP/SSL"), style="Ghost.TButton", command=self.load_net_ntp_ssl).pack(side="right")
+        ttk.Button(nr1, text=tr("刷新"), style="Ghost.TButton", command=self.load_net_ntp_ssl).pack(side="right")
 
         nr2 = tk.Frame(b1, bg=BG_CARD)
         nr2.pack(fill="x")
-        for lbl, var in (("IPv4 地址:", self.v_ip), ("子网掩码:", self.v_mask), ("默认网关:", self.v_gw)):
+        for lbl, var in (("IPv4:", self.v_ip), ("掩码:", self.v_mask), ("网关:", self.v_gw)):
             tk.Label(nr2, text=tr(lbl), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
             dark_entry(nr2, var, 15).pack(side="left", padx=(4, 10))
-        ttk.Button(nr2, text=tr("保存网络配置"), style="Accent.TButton", command=self._save_network).pack(side="right")
+        ttk.Button(nr2, text=tr("保存网络"), style="Accent.TButton", command=self._save_network).pack(side="right")
 
         # NTP 时钟
-        c2, b2 = make_card(b, "NTP 时钟与时区 (/api/settings/date-time)", ACCENT_CYAN)
+        c2, b2 = make_card(b, "NTP 时钟", ACCENT_CYAN)
         c2.pack(fill="x", padx=10, pady=(0, 8))
         self.v_ntp1 = tk.StringVar(value="ntp.aliyun.com")
         self.v_ntp2 = tk.StringVar(value="pool.ntp.org")
@@ -115,22 +115,22 @@ class SystemToolsPage(tk.Frame):
         ttk.Button(tr_row, text=tr("保存 NTP"), style="Accent.TButton", command=self._save_ntp).pack(side="right")
 
         # SSL 证书
-        c3, b3 = make_card(b, "HTTPS SSL 证书管理 (/api/settings/ssl)", ACCENT_AMBER)
+        c3, b3 = make_card(b, "HTTPS SSL 证书", ACCENT_AMBER)
         c3.pack(fill="x", padx=10, pady=(0, 10))
-        self.v_ssl_info = tk.StringVar(value=tr("当前证书信息: --"))
+        self.v_ssl_info = tk.StringVar(value=tr("当前证书: --"))
         tk.Label(b3, textvariable=self.v_ssl_info, fg=FG_SUB, bg=BG_INPUT,
                  font=("Consolas", 8), anchor="w", padx=8, pady=5).pack(fill="x", pady=(0, 6))
         self.v_cert_path = tk.StringVar(value="")
         self.v_key_path = tk.StringVar(value="")
         sr = tk.Frame(b3, bg=BG_CARD)
         sr.pack(fill="x")
-        tk.Label(sr, text=tr("证书(.pem/.crt):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(sr, text=tr("证书:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(sr, self.v_cert_path, 22).pack(side="left", padx=4)
-        ttk.Button(sr, text=tr("选证书"), style="Ghost.TButton", command=self._pick_cert).pack(side="left", padx=(0, 8))
-        tk.Label(sr, text=tr("私钥(.key):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        ttk.Button(sr, text=tr("选择"), style="Ghost.TButton", command=self._pick_cert).pack(side="left", padx=(0, 8))
+        tk.Label(sr, text=tr("私钥:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(sr, self.v_key_path, 22).pack(side="left", padx=4)
-        ttk.Button(sr, text=tr("选私钥"), style="Ghost.TButton", command=self._pick_key).pack(side="left", padx=(0, 8))
-        ttk.Button(sr, text=tr("上传 SSL 证书"), style="Accent.TButton", command=self._upload_ssl).pack(side="right")
+        ttk.Button(sr, text=tr("选择"), style="Ghost.TButton", command=self._pick_key).pack(side="left", padx=(0, 8))
+        ttk.Button(sr, text=tr("上传证书"), style="Accent.TButton", command=self._upload_ssl).pack(side="right")
 
     # --- 子页 2: 用户 / 服务 / 防火墙 ---
     def _build_users_fw_tab(self) -> None:
@@ -139,10 +139,10 @@ class SystemToolsPage(tk.Frame):
         b = page.body
 
         # 用户管理
-        c1, b1 = make_card(b, "BMC 账号与密码修改 (/api/settings/users)", ACCENT_BLUE)
+        c1, b1 = make_card(b, "BMC 用户", ACCENT_BLUE)
         c1.pack(fill="x", padx=10, pady=(10, 8))
         self.u_tree = ttk.Treeview(b1, columns=("id", "name", "en", "priv"), show="headings", height=4, style="Dark.Treeview")
-        for cid, txt, w in (("id", "UID", 52), ("name", "用户名", 160), ("en", "启用状态", 90), ("priv", "LAN 权限", 140)):
+        for cid, txt, w in (("id", "UID", 52), ("name", "用户名", 160), ("en", "状态", 90), ("priv", "权限", 140)):
             self.u_tree.heading(cid, text=tr(txt))
             self.u_tree.column(cid, width=w, anchor="center")
         self.u_tree.pack(fill="x", pady=(0, 6))
@@ -152,25 +152,25 @@ class SystemToolsPage(tk.Frame):
         self.v_new_pw1 = tk.StringVar(value="")
         self.v_new_pw2 = tk.StringVar(value="")
         dark_entry(ur, self.v_new_pw1, 18, show="*").pack(side="left", padx=(4, 10))
-        tk.Label(ur, text=tr("确认密码:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(ur, text=tr("确认:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(ur, self.v_new_pw2, 18, show="*").pack(side="left", padx=(4, 10))
-        ttk.Button(ur, text=tr("修改选中用户密码"), style="Accent.TButton", command=self._change_pw).pack(side="left")
-        ttk.Button(ur, text=tr("刷新用户 / 服务 / 防火墙"), style="Ghost.TButton", command=self.load_users_services_fw).pack(side="right")
+        ttk.Button(ur, text=tr("修改密码"), style="Accent.TButton", command=self._change_pw).pack(side="left")
+        ttk.Button(ur, text=tr("刷新"), style="Ghost.TButton", command=self.load_users_services_fw).pack(side="right")
 
         # 服务列表
-        c2, b2 = make_card(b, "BMC 服务端口与超时配置 (/api/settings/services)", ACCENT_CYAN)
+        c2, b2 = make_card(b, "BMC 服务端口", ACCENT_CYAN)
         c2.pack(fill="x", padx=10, pady=(0, 8))
         self.svc_tree = ttk.Treeview(b2, columns=("name", "state", "nsport", "sport", "to"), show="headings", height=5, style="Dark.Treeview")
-        for cid, txt, w in (("name", "服务名", 140), ("state", "状态", 70), ("nsport", "明文端口", 90), ("sport", "加密端口", 90), ("to", "超时(s)", 90)):
+        for cid, txt, w in (("name", "服务", 140), ("state", "状态", 70), ("nsport", "明文端口", 90), ("sport", "加密端口", 90), ("to", "超时(s)", 90)):
             self.svc_tree.heading(cid, text=tr(txt))
             self.svc_tree.column(cid, width=w, anchor="center")
         self.svc_tree.pack(fill="x")
 
         # 防火墙
-        c3, b3 = make_card(b, "IP 访问控制防火墙 (/api/settings/firewall)", ACCENT_RED)
+        c3, b3 = make_card(b, "IP 防火墙", ACCENT_RED)
         c3.pack(fill="x", padx=10, pady=(0, 10))
         self.fw_tree = ttk.Treeview(b3, columns=("id", "type", "rule", "range"), show="headings", height=4, style="Dark.Treeview")
-        for cid, txt, w in (("id", "ID", 52), ("type", "类型", 80), ("rule", "策略", 80), ("range", "IP / 范围", 260)):
+        for cid, txt, w in (("id", "ID", 52), ("type", "类型", 80), ("rule", "策略", 80), ("range", "IP 范围", 260)):
             self.fw_tree.heading(cid, text=tr(txt))
             self.fw_tree.column(cid, width=w, anchor="center")
         self.fw_tree.pack(fill="x", pady=(0, 6))
@@ -181,43 +181,43 @@ class SystemToolsPage(tk.Frame):
         self.v_fw_act = tk.StringVar(value="block")
         tk.Label(fwr, text=tr("起始 IP:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(fwr, self.v_fw_ip1, 14).pack(side="left", padx=(4, 8))
-        tk.Label(fwr, text=tr("结束 IP(可空):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(fwr, text=tr("结束 IP:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(fwr, self.v_fw_ip2, 14).pack(side="left", padx=(4, 8))
         ttk.Combobox(fwr, textvariable=self.v_fw_act, state="readonly", style="Dark.TCombobox",
                      values=("block", "allow"), width=8).pack(side="left", padx=(0, 8))
-        ttk.Button(fwr, text=tr("添加规则"), style="Accent.TButton", command=self._add_fw_rule).pack(side="left", padx=3)
-        ttk.Button(fwr, text=tr("删除选中"), style="Danger.TButton", command=self._del_fw_rule).pack(side="right")
+        ttk.Button(fwr, text=tr("添加"), style="Accent.TButton", command=self._add_fw_rule).pack(side="left", padx=3)
+        ttk.Button(fwr, text=tr("删除"), style="Danger.TButton", command=self._del_fw_rule).pack(side="right")
 
     # --- 子页 3: 固件升级与配置备份 ---
     def _build_firmware_tab(self) -> None:
         page = ScrollablePage(self.nb)
-        self.nb.add(page, text=tr("  固件升级与配置备份  "))
+        self.nb.add(page, text=tr("  固件与备份  "))
         b = page.body
 
-        c1, b1 = make_card(b, "当前固件版本与一键配置备份", ACCENT_BLUE)
+        c1, b1 = make_card(b, "版本与配置备份", ACCENT_BLUE)
         c1.pack(fill="x", padx=10, pady=(10, 8))
-        self.v_fw_ver = tk.StringVar(value=tr("BMC 版本: --   |   BIOS 版本: --"))
+        self.v_fw_ver = tk.StringVar(value=tr("BMC: --   |   BIOS: --"))
         tk.Label(b1, textvariable=self.v_fw_ver, fg=FG_MAIN, bg=BG_INPUT,
                  font=("Consolas", 9, "bold"), anchor="w", padx=10, pady=7).pack(fill="x", pady=(0, 8))
         fr1 = tk.Frame(b1, bg=BG_CARD)
         fr1.pack(fill="x")
-        ttk.Button(fr1, text=tr("读取 BMC / BIOS 版本"), style="Ghost.TButton", command=self.load_fw_versions).pack(side="left", padx=(0, 6))
-        ttk.Button(fr1, text=tr("一键导出 BMC 配置备份 (.bin)"), style="Accent.TButton", command=self._backup_cfg).pack(side="left")
+        ttk.Button(fr1, text=tr("读取版本"), style="Ghost.TButton", command=self.load_fw_versions).pack(side="left", padx=(0, 6))
+        ttk.Button(fr1, text=tr("备份配置 (.bin)"), style="Accent.TButton", command=self._backup_cfg).pack(side="left")
 
-        c2, b2 = make_card(b, "带外 BMC 固件升级向导 (/api/maintenance/firmware/*)", ACCENT_RED,
-                           "刷写期间严禁断电，仅接受 64 MiB / 32 MiB 官方 .ima 镜像")
+        c2, b2 = make_card(b, "BMC 固件升级", ACCENT_RED,
+                           "支持 64/32 MiB .ima，刷写中勿断电")
         c2.pack(fill="x", padx=10, pady=(0, 10))
         self.v_ima_path = tk.StringVar(value="")
         self.v_preserve = tk.BooleanVar(value=True)
         ir = tk.Frame(b2, bg=BG_CARD)
         ir.pack(fill="x", pady=(0, 6))
         dark_entry(ir, self.v_ima_path, 58).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(ir, text=tr("选择 .ima 镜像"), style="Ghost.TButton", command=self._pick_ima).pack(side="right")
+        ttk.Button(ir, text=tr("选择 .ima"), style="Ghost.TButton", command=self._pick_ima).pack(side="right")
 
         ir2 = tk.Frame(b2, bg=BG_CARD)
         ir2.pack(fill="x", pady=(0, 6))
-        dark_check(ir2, "刷写后保留现有网络/用户/KVM 配置 (preserve_config)", self.v_preserve).pack(side="left")
-        ttk.Button(ir2, text=tr("开始刷写 BMC 固件"), style="Danger.TButton", command=self._flash_fw).pack(side="right")
+        dark_check(ir2, "保留现有配置", self.v_preserve).pack(side="left")
+        ttk.Button(ir2, text=tr("开始刷写"), style="Danger.TButton", command=self._flash_fw).pack(side="right")
 
         self.fw_log = tk.Text(b2, height=10, bg=BG_INPUT, fg=FG_SUB, relief="flat",
                               highlightthickness=1, highlightbackground=BORDER_CLR, font=("Consolas", 9))
@@ -226,17 +226,17 @@ class SystemToolsPage(tk.Frame):
     # --- 子页 4: Raw 终端 & 底层调试 ---
     def _build_raw_tab(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_CARD)
-        self.nb.add(tab, text=tr("  IPMI Raw 终端 & I2C/GPIO/AST  "))
+        self.nb.add(tab, text=tr("  IPMI Raw 终端  "))
 
         bar1 = tk.Frame(tab, bg=BG_CARD)
         bar1.pack(fill="x", padx=10, pady=(10, 6))
-        tk.Label(bar1, text=tr("快捷命令模板:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
+        tk.Label(bar1, text=tr("模板:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
         self.v_preset = tk.StringVar(value=tr(RAW_PRESETS[0][0]))
         cb = ttk.Combobox(bar1, textvariable=self.v_preset, state="readonly", style="Dark.TCombobox",
                           values=[tr(p[0]) for p in RAW_PRESETS], width=46)
         cb.pack(side="left", fill="x", expand=True, padx=(0, 8))
         cb.bind("<<ComboboxSelected>>", self._on_raw_preset)
-        ttk.Button(bar1, text=tr("清空输出"), style="Ghost.TButton",
+        ttk.Button(bar1, text=tr("清空"), style="Ghost.TButton",
                    command=lambda: self.raw_out.delete("1.0", "end")).pack(side="right")
 
         bar2 = tk.Frame(tab, bg=BG_CARD)
@@ -248,11 +248,11 @@ class SystemToolsPage(tk.Frame):
         dark_entry(bar2, self.v_netfn, 5).pack(side="left", padx=(3, 8))
         tk.Label(bar2, text=tr("Cmd:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(bar2, self.v_cmd, 5).pack(side="left", padx=(3, 8))
-        tk.Label(bar2, text=tr("Data (Hex 空格分隔):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(bar2, text=tr("Data (Hex):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         ed = dark_entry(bar2, self.v_data, 38)
         ed.pack(side="left", fill="x", expand=True, padx=(4, 8))
         ed.bind("<Return>", lambda _e: self._send_raw())
-        ttk.Button(bar2, text=tr("发送 Raw 命令"), style="Accent.TButton", command=self._send_raw).pack(side="right")
+        ttk.Button(bar2, text=tr("发送"), style="Accent.TButton", command=self._send_raw).pack(side="right")
 
         self.raw_out = tk.Text(tab, bg=BG_INPUT, fg=FG_MAIN, insertbackground=FG_MAIN, relief="flat",
                                highlightthickness=1, highlightbackground=BORDER_CLR, font=("Consolas", 9))

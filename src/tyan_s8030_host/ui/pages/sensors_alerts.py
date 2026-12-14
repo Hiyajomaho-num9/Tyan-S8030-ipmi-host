@@ -41,7 +41,7 @@ class SensorsAlertsPage(ScrollablePage):
         b = self.body
 
         # 卡片 1: 传感器列表 & 阈值修改
-        c1, b1 = make_card(b, "全机传感器监控与阈值调节 (动态 SDR)", ACCENT_BLUE)
+        c1, b1 = make_card(b, "传感器与阈值", ACCENT_BLUE)
         c1.pack(fill="x", padx=12, pady=(12, 8))
 
         flt_row = tk.Frame(b1, bg=BG_CARD)
@@ -54,7 +54,7 @@ class SensorsAlertsPage(ScrollablePage):
                 activebackground="#2E3548", activeforeground="#FFFFFF", relief="flat",
                 padx=10, pady=3, font=("Microsoft YaHei UI", 9),
             ).pack(side="left", padx=(0, 4))
-        ttk.Button(flt_row, text=tr("刷新全量传感器"), style="Accent.TButton",
+        ttk.Button(flt_row, text=tr("刷新"), style="Accent.TButton",
                    command=lambda: self.load_sensors(refresh_thresh=True)).pack(side="right")
 
         tw = tk.Frame(b1, bg=BG_INPUT)
@@ -62,8 +62,8 @@ class SensorsAlertsPage(ScrollablePage):
         cols = ("num", "name", "cat", "val", "lcr", "ucr", "status")
         self.tree = ttk.Treeview(tw, columns=cols, show="headings", height=12, style="Dark.Treeview")
         for cid, txt, w, anc in (
-            ("num", "#ID", 52, "center"), ("name", "传感器名称", 190, "w"), ("cat", "类别", 66, "center"),
-            ("val", "实时读数", 110, "e"), ("lcr", "下限 (LCR)", 110, "e"),
+            ("num", "#ID", 52, "center"), ("name", "名称", 190, "w"), ("cat", "类别", 66, "center"),
+            ("val", "读数", 110, "e"), ("lcr", "下限 (LCR)", 110, "e"),
             ("ucr", "上限 (UCR)", 110, "e"), ("status", "状态", 105, "center"),
         ):
             self.tree.heading(cid, text=tr(txt))
@@ -79,20 +79,20 @@ class SensorsAlertsPage(ScrollablePage):
 
         ed = tk.Frame(b1, bg=BG_CARD)
         ed.pack(fill="x")
-        self.v_target = tk.StringVar(value=tr("点击上方传感器行以修改告警阈值"))
+        self.v_target = tk.StringVar(value=tr("选中传感器以修改阈值"))
         self.v_lcr = tk.StringVar(value="")
         self.v_ucr = tk.StringVar(value="")
         tk.Label(ed, textvariable=self.v_target, fg=ACCENT_CYAN, bg=BG_CARD,
                  font=("Consolas", 9, "bold"), width=34, anchor="w").pack(side="left")
-        tk.Label(ed, text=tr("LCR下限:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(6, 3))
+        tk.Label(ed, text=tr("LCR:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(6, 3))
         dark_entry(ed, self.v_lcr, 8).pack(side="left")
-        tk.Label(ed, text=tr("UCR上限:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(10, 3))
+        tk.Label(ed, text=tr("UCR:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(10, 3))
         dark_entry(ed, self.v_ucr, 8).pack(side="left")
-        ttk.Button(ed, text=tr("写入阈值 (0x04 0x26)"), style="Accent.TButton",
+        ttk.Button(ed, text=tr("写入阈值"), style="Accent.TButton",
                    command=self._apply_thresh).pack(side="right")
 
         # 卡片 2: 桌面气泡 & Webhook 推送
-        c2, b2 = make_card(b, "异常告警推送 (Windows 桌面通知 + 飞书/钉钉/企微/Discord Webhook)", ACCENT_RED)
+        c2, b2 = make_card(b, "告警推送 (桌面 / Webhook)", ACCENT_RED)
         c2.pack(fill="x", padx=12, pady=(0, 12))
         self.v_notify = tk.BooleanVar(value=app.cfg.desktop_notify)
         self.v_cpu_warn = tk.IntVar(value=app.cfg.cpu_warn_c)
@@ -100,17 +100,17 @@ class SensorsAlertsPage(ScrollablePage):
 
         r_a = tk.Frame(b2, bg=BG_CARD)
         r_a.pack(fill="x", pady=(0, 6))
-        dark_check(r_a, "开启 Windows 托盘气泡告警", self.v_notify).pack(side="left", padx=(0, 16))
-        tk.Label(r_a, text=tr("CPU 高温预警阈值:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        dark_check(r_a, "桌面气泡告警", self.v_notify).pack(side="left", padx=(0, 16))
+        tk.Label(r_a, text=tr("CPU 预警:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_spin(r_a, self.v_cpu_warn, 50, 100, 4).pack(side="left", padx=4)
         tk.Label(r_a, text="°C", fg=FG_MUTED, bg=BG_CARD).pack(side="left")
 
         r_b = tk.Frame(b2, bg=BG_CARD)
         r_b.pack(fill="x")
-        tk.Label(r_b, text=tr("Webhook URL:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
+        tk.Label(r_b, text=tr("Webhook:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 6))
         dark_entry(r_b, self.v_webhook, 52).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Button(r_b, text=tr("保存设置"), style="Accent.TButton", command=self._save_alerts).pack(side="left", padx=3)
-        ttk.Button(r_b, text=tr("测试推送"), style="Ghost.TButton", command=self._test_alert).pack(side="left", padx=3)
+        ttk.Button(r_b, text=tr("保存"), style="Accent.TButton", command=self._save_alerts).pack(side="left", padx=3)
+        ttk.Button(r_b, text=tr("测试"), style="Ghost.TButton", command=self._test_alert).pack(side="left", padx=3)
 
     def load_sensors(self, refresh_thresh: bool = False) -> None:
         cli = self.app.get_ipmi()

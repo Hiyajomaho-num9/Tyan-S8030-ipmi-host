@@ -40,30 +40,30 @@ class RemoteMediaPage(ScrollablePage):
         b = self.body
 
         # 卡片 1: 远程控制台
-        c1, b1 = make_card(b, "远程桌面 / SOL 串口 / 快捷引导", ACCENT_BLUE,
-                           "本地 127.0.0.1 回环代理免登录、无自签证书告警")
+        c1, b1 = make_card(b, "远程控制", ACCENT_BLUE,
+                           "本地代理免登录")
         c1.pack(fill="x", padx=12, pady=(12, 8))
         r1 = tk.Frame(b1, bg=BG_CARD)
         r1.pack(fill="x", pady=(0, 4))
-        ttk.Button(r1, text=tr("HTML5 KVM 远程桌面"), style="Accent.TButton",
+        ttk.Button(r1, text=tr("HTML5 KVM"), style="Accent.TButton",
                    command=lambda: app.open_remote_window("kvm")).pack(side="left", padx=(0, 6))
-        ttk.Button(r1, text=tr("SOL 串口终端 (Web)"), style="Ghost.TButton",
+        ttk.Button(r1, text=tr("Web SOL"), style="Ghost.TButton",
                    command=lambda: app.open_remote_window("sol")).pack(side="left", padx=4)
-        ttk.Button(r1, text=tr("完整 BMC Web 后台"), style="Ghost.TButton",
+        ttk.Button(r1, text=tr("Web 后台"), style="Ghost.TButton",
                    command=lambda: app.open_remote_window("web")).pack(side="left", padx=4)
-        ttk.Button(r1, text=tr("下次从虚拟光驱启动 (UEFI)"), style="Ghost.TButton",
+        ttk.Button(r1, text=tr("下次光驱启动"), style="Ghost.TButton",
                    command=lambda: app.quick_boot_override(0x05, tr_pair("虚拟光驱", "Virtual CD"))).pack(side="left", padx=4)
-        ttk.Button(r1, text=tr("下次进 BIOS Setup"), style="Ghost.TButton",
+        ttk.Button(r1, text=tr("下次进 BIOS"), style="Ghost.TButton",
                    command=lambda: app.quick_boot_override(0x06, "BIOS Setup")).pack(side="left", padx=4)
 
         # 卡片 2: 本地 ISO 流式虚拟光驱
-        c2, b2 = make_card(b, "本地 ISO 虚拟光驱直挂 (wss://BMC/cd-server)", ACCENT_AMBER,
-                           "不限大小、零上传等待，关闭 KVM 窗口不断盘")
+        c2, b2 = make_card(b, "本地 ISO 虚拟光驱", ACCENT_AMBER,
+                           "直连流式挂载")
         c2.pack(fill="x", padx=12, pady=(0, 8))
         self.v_iso_path = tk.StringVar(value="")
-        self.v_iso_info = tk.StringVar(value=tr("未选择镜像 (支持 Windows / Linux / PVE / PE 任意 .iso)"))
+        self.v_iso_info = tk.StringVar(value=tr("未选择 .iso 镜像"))
         self.v_iso_state = tk.StringVar(value=tr("未挂载"))
-        self.v_iso_stats = tk.StringVar(value=tr("读取次数: 0  |  已传输: 0.00 MB"))
+        self.v_iso_stats = tk.StringVar(value=tr("读取: 0  |  已传输: 0.00 MB"))
 
         p_row = tk.Frame(b2, bg=BG_CARD)
         p_row.pack(fill="x", pady=(0, 4))
@@ -73,10 +73,10 @@ class RemoteMediaPage(ScrollablePage):
 
         a_row = tk.Frame(b2, bg=BG_CARD)
         a_row.pack(fill="x", pady=(0, 6))
-        ttk.Button(a_row, text=tr("挂载本地 ISO 到光驱"), style="Accent.TButton", command=self._mount_iso).pack(side="left", padx=(0, 6))
-        ttk.Button(a_row, text=tr("卸载虚拟光驱"), style="Danger.TButton", command=app.unmount_iso).pack(side="left", padx=4)
-        ttk.Button(a_row, text=tr("硬复位开始装机 (Reset)"), style="Danger.TButton",
-                   command=lambda: app.do_power_confirm(3, tr_pair("硬复位 Reset (从虚拟光驱启动)", "Hard Reset (Boot from Virtual CD)"))).pack(side="right")
+        ttk.Button(a_row, text=tr("挂载 ISO"), style="Accent.TButton", command=self._mount_iso).pack(side="left", padx=(0, 6))
+        ttk.Button(a_row, text=tr("卸载"), style="Danger.TButton", command=app.unmount_iso).pack(side="left", padx=4)
+        ttk.Button(a_row, text=tr("硬复位 (Reset)"), style="Danger.TButton",
+                   command=lambda: app.do_power_confirm(3, tr_pair("硬复位 (Reset)", "Hard Reset"))).pack(side="right")
 
         sb = tk.Frame(b2, bg=BG_INPUT, highlightbackground=BORDER_CLR, highlightthickness=1, padx=8, pady=6)
         sb.pack(fill="x")
@@ -86,7 +86,7 @@ class RemoteMediaPage(ScrollablePage):
         tk.Label(sb, textvariable=self.v_iso_stats, fg=FG_MUTED, bg=BG_INPUT, font=("Consolas", 8), anchor="w").pack(fill="x")
 
         # 卡片 3: NAS 远程共享挂载 (NFS/CIFS/HTTP)
-        c3, b3 = make_card(b, "远程共享介质 (NFS / CIFS / HTTP，关电脑也不掉盘)", ACCENT_CYAN)
+        c3, b3 = make_card(b, "远程共享介质 (NFS / CIFS / HTTP)", ACCENT_CYAN)
         c3.pack(fill="x", padx=12, pady=(0, 8))
         self.v_rm_type = tk.StringVar(value="nfs")
         self.v_rm_srv = tk.StringVar(value="")
@@ -102,25 +102,25 @@ class RemoteMediaPage(ScrollablePage):
                      values=("nfs", "cifs", "https", "http"), width=7).grid(row=0, column=1, padx=(0, 8))
         tk.Label(g3, text=tr("服务器:"), fg=FG_MUTED, bg=BG_CARD).grid(row=0, column=2, padx=(0, 4))
         dark_entry(g3, self.v_rm_srv, 14).grid(row=0, column=3, padx=(0, 8))
-        tk.Label(g3, text=tr("共享路径:"), fg=FG_MUTED, bg=BG_CARD).grid(row=0, column=4, padx=(0, 4))
+        tk.Label(g3, text=tr("路径:"), fg=FG_MUTED, bg=BG_CARD).grid(row=0, column=4, padx=(0, 4))
         dark_entry(g3, self.v_rm_path, 16).grid(row=0, column=5, padx=(0, 8))
-        tk.Label(g3, text=tr("镜像文件名:"), fg=FG_MUTED, bg=BG_CARD).grid(row=0, column=6, padx=(0, 4))
+        tk.Label(g3, text=tr("文件名:"), fg=FG_MUTED, bg=BG_CARD).grid(row=0, column=6, padx=(0, 4))
         dark_entry(g3, self.v_rm_img, 18).grid(row=0, column=7)
 
         g3b = tk.Frame(b3, bg=BG_CARD)
         g3b.pack(fill="x")
-        tk.Label(g3b, text=tr("CIFS用户(可选):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(g3b, text=tr("用户:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(g3b, self.v_rm_user, 12).pack(side="left", padx=(4, 10))
         tk.Label(g3b, text=tr("密码:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left")
         dark_entry(g3b, self.v_rm_pw, 12, show="*").pack(side="left", padx=(4, 12))
-        ttk.Button(g3b, text=tr("保存并挂载远程镜像"), style="Accent.TButton", command=self._start_remote_cd).pack(side="left", padx=4)
-        ttk.Button(g3b, text=tr("停止远程挂载"), style="Ghost.TButton", command=self._stop_remote_cd).pack(side="left", padx=4)
+        ttk.Button(g3b, text=tr("挂载远程镜像"), style="Accent.TButton", command=self._start_remote_cd).pack(side="left", padx=4)
+        ttk.Button(g3b, text=tr("停止挂载"), style="Ghost.TButton", command=self._stop_remote_cd).pack(side="left", padx=4)
 
-        # 下排左右双卡: 在线会话踢出 + 崩溃前自动录屏
+        # 下排左右双卡: 在线会话踢出 + 崩溃录屏
         bot = tk.Frame(b, bg=BG_PAGE)
         bot.pack(fill="x", padx=12, pady=(0, 12))
 
-        c4, b4 = make_card(bot, "在线 KVM / Web 会话 (防满员锁死)", ACCENT_BLUE)
+        c4, b4 = make_card(bot, "在线会话", ACCENT_BLUE)
         c4.pack(side="left", fill="both", expand=True, padx=(0, 8))
         self.sess_tree = ttk.Treeview(b4, columns=("id", "type", "user", "ip"), show="headings", height=5, style="Dark.Treeview")
         for cid, txt, w in (("id", "ID", 44), ("type", "类型", 72), ("user", "用户", 72), ("ip", "客户端 IP", 120)):
@@ -129,17 +129,17 @@ class RemoteMediaPage(ScrollablePage):
         self.sess_tree.pack(fill="both", expand=True, pady=(0, 6))
         s4 = tk.Frame(b4, bg=BG_CARD)
         s4.pack(fill="x")
-        ttk.Button(s4, text=tr("刷新会话"), style="Ghost.TButton", command=self.load_sessions_and_video).pack(side="left")
-        ttk.Button(s4, text=tr("强制踢出选中会话"), style="Danger.TButton", command=self._kick_session).pack(side="right")
+        ttk.Button(s4, text=tr("刷新"), style="Ghost.TButton", command=self.load_sessions_and_video).pack(side="left")
+        ttk.Button(s4, text=tr("踢出会话"), style="Danger.TButton", command=self._kick_session).pack(side="right")
 
-        c5, b5 = make_card(bot, "崩溃前自动录屏 (Pre-Event Video)", ACCENT_RED)
+        c5, b5 = make_card(bot, "崩溃录屏", ACCENT_RED)
         c5.pack(side="left", fill="both", expand=True)
         self.v_pre_en = tk.BooleanVar(value=False)
         self.v_pre_dur = tk.IntVar(value=10)
         self.v_pre_fps = tk.IntVar(value=1)
         p5 = tk.Frame(b5, bg=BG_CARD)
         p5.pack(fill="x", pady=(0, 6))
-        dark_check(p5, "开启崩溃前录屏", self.v_pre_en).pack(side="left")
+        dark_check(p5, "开启录屏", self.v_pre_en).pack(side="left")
         tk.Label(p5, text=tr("时长(s):"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(8, 2))
         dark_spin(p5, self.v_pre_dur, 1, 60, 4).pack(side="left")
         tk.Label(p5, text=tr("FPS:"), fg=FG_MUTED, bg=BG_CARD).pack(side="left", padx=(6, 2))
@@ -147,12 +147,12 @@ class RemoteMediaPage(ScrollablePage):
         ttk.Button(p5, text=tr("保存"), style="Accent.TButton", command=self._save_preevent).pack(side="right")
 
         self.vid_tree = ttk.Treeview(b5, columns=("name", "time"), show="headings", height=3, style="Dark.Treeview")
-        self.vid_tree.heading("name", text=tr("崩溃录像文件"))
-        self.vid_tree.heading("time", text=tr("时间/详情"))
+        self.vid_tree.heading("name", text=tr("录像文件"))
+        self.vid_tree.heading("time", text=tr("时间"))
         self.vid_tree.column("name", width=180, anchor="w")
         self.vid_tree.column("time", width=120, anchor="center")
         self.vid_tree.pack(fill="both", expand=True, pady=(0, 6))
-        ttk.Button(b5, text=tr("下载选中录像到本地"), style="Ghost.TButton", command=self._download_video).pack(anchor="e")
+        ttk.Button(b5, text=tr("下载录像"), style="Ghost.TButton", command=self._download_video).pack(anchor="e")
 
     def _browse_iso(self) -> None:
         path = filedialog.askopenfilename(title="选择本地 ISO 镜像",
